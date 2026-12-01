@@ -4,3 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+data_aoc2026 = { path = "../data_aoc2026" }
+
+[dev-dependencies]
+lazy_static = "1.5.1"
