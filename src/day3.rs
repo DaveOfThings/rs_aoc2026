@@ -19,7 +19,7 @@ impl Input {
         Input { lines }
     }
 
-    fn squares(&self) -> usize {
+    fn squares(&self, allow_slant: bool) -> usize {
         // Determine height and width of this forest
         let height = self.lines.len();
         let width = self.lines[0].len();
@@ -48,57 +48,28 @@ impl Input {
         let mut squares = 0;
         for y in 0..height-1 {
             for x in 0..width-1 {
-                let max_side = min(height-y-1, width-x-1);
-                for side in 1..=max_side {
-                    if forest[y][x] && forest[y+side][x] && forest[y][x+side] && forest[y+side][x+side] {
-                        squares += 1;
-                    }
+                if !forest[y][x] {
+                    // short circuit this iteration if a tree isn't in this corner.
+                    continue;
                 }
-            }
-        }
 
-        squares
-    }
-
-    fn squares_diag(&self) -> usize {
-        // Determine height and width of this forest
-        let height = self.lines.len();
-        let width = self.lines[0].len();
-
-        // Create a Vec<Vec<bool>> representation of the forest
-        let mut forest: Vec<Vec<bool>> = Vec::new();
-        for (y, line) in self.lines.iter().enumerate() {
-            let mut row = Vec::new();
-            for (x, c) in line.chars().enumerate() {
-                match c {
-                    '#' => {
-                        row.push(true);
-                    }
-                    '.' => {
-                        row.push(false);
-                    }
-                    _ => {
-                        panic!("Unexpected character at line:{y}, col:{x}");
-                    }
-                };
-            }
-            forest.push(row);
-        }
-
-        // Check all possible squares in a forest this size, counting them
-        let mut squares = 0;
-        for y in 0..height-1 {
-            for x in 0..width-1 {
                 let max_side = min(height-y-1, width-x-1);
                 for side in 1..=max_side {
-                    // max slant is minimum of 
-                    //     height-1-y-side (so that y+side+slant <= height-1)
-                    //     x               (so that x-slant >= 0)
-                    //                  
-                    //     
-                    let max_slant = min((height-1)-y-side, x);
+
+                    let max_slant = if allow_slant {
+                        // max slant is minimum of 
+                        //     height-1-y-side (so that y+side+slant <= height-1)
+                        //     x               (so that x-slant >= 0)   
+                        min((height-1)-y-side, x)
+                    }
+                    else {
+                        // We only want to check slant of 0
+                        0
+                    };
+
                     for slant in 0..=max_slant {
-                        if forest[y][x] && forest[y+side][x-slant] && forest[y+slant][x+side] && forest[y+side+slant][x+side-slant] {
+                        if forest[y+side][x-slant] && forest[y+slant][x+side] && forest[y+side+slant][x+side-slant] {
+                            // Found a square with the prescribed x, y, side, slant parameters
                             squares += 1;
                         }
                     }
@@ -126,13 +97,13 @@ impl Day for Day3 {
     fn part1(&self, text: &str) -> Answer {
         let input = Input::read(text);
 
-        Answer::Numeric(input.squares())
+        Answer::Numeric(input.squares(false))
     }
 
     fn part2(&self, text: &str) -> Answer {
         let input = Input::read(text);
 
-        Answer::Numeric(input.squares_diag())
+        Answer::Numeric(input.squares(true))
     }
 }
 
@@ -332,9 +303,9 @@ mod test {
 
     #[test]
     fn test_squares() {
-        for (text, squares) in &TEST_CASES_PART1 {
+        for (text, squares) in TEST_CASES_PART1.iter() {
             let input = Input::read(text);
-            assert_eq!(input.squares(), *squares);
+            assert_eq!(input.squares(false), *squares);
         }
     }
 
@@ -342,7 +313,7 @@ mod test {
     fn test_squares_diag() {
         for (text, squares) in TEST_CASES_PART2.iter() {
             let input = Input::read(text);
-            assert_eq!(input.squares_diag(), *squares);
+            assert_eq!(input.squares(true), *squares);
         }
     }
 
