@@ -112,7 +112,7 @@ mod test {
         static ref ANSWERS: [(Answer, Answer); 12] = [
             (Answer::Numeric(228101132), Answer::Numeric(82294380)),   // Dec 1
             (Answer::Numeric(3568), Answer::Numeric(5845)),   // Dec 2
-            (Answer::None, Answer::None),   // Dec 3
+            (Answer::Numeric(390), Answer::None),   // Dec 3
             (Answer::None, Answer::None),   // Dec 4
             (Answer::None, Answer::None),   // Dec 5
             (Answer::None, Answer::None),   // Dec 6
@@ -136,7 +136,7 @@ mod test {
 
     #[test]
     fn test_day() {
-        let day = 2;
+        let day = 3;
         let (d, text) = DAYS[day-1];
 
         assert_eq!(d.part1(text), ANSWERS[day-1].0);

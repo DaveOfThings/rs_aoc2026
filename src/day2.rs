@@ -164,7 +164,7 @@ mod test {
     }
 
     #[test]
-    // Compute part 1 result on example 1 and confirm expected value.
+    // Compute part 1 result on examples 1-3 and confirm expected value.
     fn test_part1() {
         // Based on the example in part 1.
         let d: Day2 = Day2::new();
@@ -175,7 +175,7 @@ mod test {
 
 
     #[test]
-    // Compute part 2 result on example 2 and confirm expected value.
+    // Compute part 2 result on examples 4-7 and confirm expected value.
     fn test_part2() {
         // Based on the example in part 2.
         let d: Day2 = Day2::new();
