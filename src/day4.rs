@@ -1,5 +1,6 @@
 use crate::day::{Day, Answer};
 
+// The colors on the stripes
 #[derive(Debug, PartialEq, Clone, Copy)]
 enum Color {
     R, O, Y, G, B, V, Any
@@ -11,6 +12,7 @@ struct Input {
 }
 
 impl Input {
+    // Convert a line of text into a vector of colors
     fn to_v(line: &str) -> Vec<Color> {
         let mut stripe = Vec::new();
         for c in line.chars() {
@@ -29,6 +31,7 @@ impl Input {
         stripe
     }
 
+    // Create the input struct based on input text
     fn read(text: &str) -> Input 
     {
         let mut stripes = Vec::new();
@@ -40,25 +43,40 @@ impl Input {
 
         Input { stripes }
     }
+
+    // Return the concatenation of all the codes for part 2.
+    fn long_code(&self) -> Vec<Color> {
+        let mut long_code = Vec::new();
+
+        self.stripes.iter()
+            .for_each(|stripe| {
+                stripe.iter()
+                    .for_each(|color| {
+                        long_code.push(*color);
+                    });
+            });
+
+        long_code
+    }
 }
 
 pub struct Day4 {
 }
 
+// Day 4 puzzle logic
 impl Day4 {
     pub const fn new() -> Self {
         Self { }
     }
-}
 
-impl Day4 {
+    // Determine min length of instruction for the given input stripe
     fn instr_len(input: &Vec<Color>) -> usize {
         let mut out = Vec::new();
 
         // Try instructions of length 1, 2, ... until a solution is found
         'outer:
         for len in 1..input.len()+1 {
-            // Reset to all Any color and add one more for this iteration
+            // Reset output candidate to all 'Any' color and add one more for this iteration
             out.iter_mut().for_each(|elt| {*elt = Color::Any;});
             out.push(Color::Any);
 
@@ -70,6 +88,7 @@ impl Day4 {
                     continue;
                 }
 
+                // Check whether the current output conflicts with this input
                 let out_index = index % len;
                 if out[out_index] == *in_color {
                     // It's already the right color, no problem.
@@ -99,6 +118,8 @@ impl Day for Day4 {
     // Compute Part 1 solution
     fn part1(&self, text: &str) -> Answer {
         let input = Input::read(text);
+
+        // Sum up lengths of all instructions
         let sum: usize = input.stripes.iter()
             .map(|input| {
                 Day4::instr_len(input)
@@ -109,9 +130,13 @@ impl Day for Day4 {
     }
 
     fn part2(&self, text: &str) -> Answer {
-        let _input = Input::read(text);
+        let input = Input::read(text);
 
-        Answer::None
+        // Get the concatenation of all codes and find the instruction length for it.
+        let long_code = input.long_code();
+        let len = Day4::instr_len(&long_code);
+
+        Answer::Numeric(len)
     }
 }
 
@@ -128,6 +153,23 @@ o??v???y
 ??bg?v??
 ??b?????
 ???
+";
+
+    const EXAMPLE2: &str = "\
+rro??
+?g
+?g???
+??r?????
+??g?
+??
+yy?v?o
+???v
+b?g??
+?y??v?or
+????r?o
+??
+?????
+?r??v?r
 ";
 
     #[test]
@@ -153,6 +195,13 @@ o??v???y
     }
 
     #[test]
+    fn test_concat() {
+        let input = Input::read(EXAMPLE1);
+
+        assert_eq!(input.long_code().len(), 40);
+    }
+
+    #[test]
     // Compute part 1 result on example 1 and confirm expected value.
     fn test_part1() {
         // Based on the example in part 1.
@@ -166,7 +215,7 @@ o??v???y
     fn test_part2() {
         // Based on the example in part 2.
         let d: Day4 = Day4::new();
-        assert_eq!(d.part2(EXAMPLE1), Answer::None);
+        assert_eq!(d.part2(EXAMPLE2), Answer::Numeric(16));
     }
     
 }
