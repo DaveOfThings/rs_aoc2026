@@ -5,6 +5,8 @@ edition = "2024"
 
 [dependencies]
 data_aoc2026 = { path = "../data_aoc2026" }
+queues = "1.1.0"
+regex = "1.13.2"
 
 [dev-dependencies]
 lazy_static = "1.5.1"
