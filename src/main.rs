@@ -116,7 +116,7 @@ mod test {
             (Answer::Numeric(7754), Answer::Numeric(1526)),          // Dec 4
             (Answer::Numeric(17925), Answer::Numeric(41404222)),     // Dec 5
             (Answer::Numeric(787), Answer::String("32,50".into())),   // Dec 6
-            (Answer::None, Answer::None),   // Dec 7
+            (Answer::String("15512,14274".into()), Answer::None),   // Dec 7
             (Answer::None, Answer::None),   // Dec 8
             (Answer::None, Answer::None),   // Dec 9
             (Answer::None, Answer::None),   // Dec 10
@@ -136,7 +136,7 @@ mod test {
 
     #[test]
     fn test_day() {
-        let day = 6;
+        let day = 7;
         let (d, text) = DAYS[day-1];
 
         assert_eq!(d.part1(text), ANSWERS[day-1].0);
